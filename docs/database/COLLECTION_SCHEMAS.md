@@ -107,46 +107,7 @@ Email verification is not an MVP flow; this collection may remain empty. Its str
 ## 3. Application collections
 
 ### 3.1 `trains`
-
-Represents a bookable train with schedule/route fields, fixed fare, fixed capacity, and the authoritative confirmed-ticket counter.
-
-| Field | BSON type | Required | Mutable? | Notes |
-|---|---|---:|---|---|
-| `_id` | ObjectId | Yes | No | Application identifier. |
-| `name` | string | Yes | Yes | Train name; exact formatting deferred (AMB-012). |
-| `number` | string | Yes | Yes | Train number; exact formatting deferred (AMB-012). |
-| `origin` | string | Yes | Yes | Station reference as a plain string; format deferred (AMB-012). |
-| `destination` | string | Yes | Yes | Station reference as a plain string; format deferred (AMB-012). |
-| `departureTime` | string | Yes | Yes | Local time string such as `"08:30"` in Asia/Dhaka. No date is bound (DAMB-001). |
-| `arrivalTime` | string | Yes | Yes | Local time string such as `"17:45"` in Asia/Dhaka. |
-| `timezone` | string | Yes | No | Constant `"Asia/Dhaka"`. Makes the timezone context explicit in the record. |
-| `fare` | Money | Yes | Yes | `{ amountMinor: long, currency: "BDT" }`. Fixed per train in MVP. |
-| `capacity` | int | Yes | **No** | Always `100`. No role may change it (BINV-001, EX-006). |
-| `confirmedCount` | int | Yes | Yes | Authoritative count of tickets in confirmed bookings. Range `0..100`. |
-| `createdAt` | Date | Yes | No | Creation timestamp. |
-| `updatedAt` | Date | Yes | Yes | Last staff edit timestamp. |
-
-**Fields deliberately absent:** service date, intermediate stops, segments, coaches, seats, seat classes, seat numbers, hold count, remaining-seats counter. Adding any of these would resolve a deferred product question.
-
-Illustrative document:
-
-```json
-{
-  "_id": { "$oid": "691f1c2a4f8e5b0012345678" },
-  "name": "Dhaka Express",
-  "number": "EX-101",
-  "origin": "Dhaka",
-  "destination": "Chattogram",
-  "departureTime": "08:30",
-  "arrivalTime": "17:45",
-  "timezone": "Asia/Dhaka",
-  "fare": { "amountMinor": 85000, "currency": "BDT" },
-  "capacity": 100,
-  "confirmedCount": 37,
-  "createdAt": { "$date": "2026-11-28T09:00:00Z" },
-  "updatedAt": { "$date": "2026-11-28T09:00:00Z" }
-}
-```
+  
 
 **Recommended validator intent (illustrative, not code):** require the listed fields and types; require `capacity` to equal `100`; require `0 <= confirmedCount <= capacity`; require `currency` to be `"BDT"`; reject unknown status fields. Do not apply validators to Better Auth collections.
 
