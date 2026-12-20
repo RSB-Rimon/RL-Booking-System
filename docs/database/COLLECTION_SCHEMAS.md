@@ -187,41 +187,41 @@ Illustrative paid-but-unconfirmed document:
 
 **Recommended validator intent (illustrative):** require `status` to be one of the three listed values; require `quantity` between 1 and 100; require `tickets.length == quantity`; require `bookingReference` only when `status == "CONFIRMED"`; require `currency == "BDT"` when `totalPaid` exists. The `tickets.length` equality is best enforced in the application because MongoDB validators cannot reference sibling array length reliably.
 
-### 3.3 `payments`
+  ### 3.3 `payments`
 
-Technical idempotency and provider-success record. A document exists here only after provider-reported success is accepted; submission alone does not create one. This collection is **not** a resolution of the unresolved domain `Payment` identity question (AMB-002); it stores the provider transaction fact needed to make confirmation exactly-once.
+  Technical idempotency and provider-success record. A document exists here only after provider-reported success is accepted; submission alone does not create one. This collection is **not** a resolution of the unresolved domain `Payment` identity question (AMB-002); it stores the provider transaction fact needed to make confirmation exactly-once.
 
-| Field | BSON type | Required | Notes |
-|---|---|---:|---|
-| `_id` | ObjectId | Yes | Application identifier. |
-| `bookingId` | ObjectId | Yes | Reference to `bookings._id`. |
-| `provider` | string | Yes | Constant `"SSLCOMMERZ"`. |
-| `providerTransactionId` | string | Yes | Server-generated opaque `tran_id` sent to SSLCommerz. Also the idempotency key. Unique index. |
-| `providerValidationId` | string \| null | No | Provider's `val_id` where returned. Useful for manual reconciliation outside the app; it is **not** an in-app refund record (AMB-013). |
-| `status` | string enum | Yes | `"SUCCEEDED"` is the only defined MVP value. |
-| `amount` | Money | Yes | `{ amountMinor: long, currency: "BDT" }` as reported by the provider. |
-| `receivedAt` | Date | Yes | Time the verified callback/IPN was accepted. |
-| `createdAt` | Date | Yes | Record creation timestamp. |
-| `updatedAt` | Date | Yes | Last change timestamp. |
+  | Field | BSON type | Required | Notes |
+  |---|---|---:|---|
+  | `_id` | ObjectId | Yes | Application identifier. |
+  | `bookingId` | ObjectId | Yes | Reference to `bookings._id`. |
+  | `provider` | string | Yes | Constant `"SSLCOMMERZ"`. |
+  | `providerTransactionId` | string | Yes | Server-generated opaque `tran_id` sent to SSLCommerz. Also the idempotency key. Unique index. |
+  | `providerValidationId` | string \| null | No | Provider's `val_id` where returned. Useful for manual reconciliation outside the app; it is **not** an in-app refund record (AMB-013). |
+  | `status` | string enum | Yes | `"SUCCEEDED"` is the only defined MVP value. |
+  | `amount` | Money | Yes | `{ amountMinor: long, currency: "BDT" }` as reported by the provider. |
+  | `receivedAt` | Date | Yes | Time the verified callback/IPN was accepted. |
+  | `createdAt` | Date | Yes | Record creation timestamp. |
+  | `updatedAt` | Date | Yes | Last change timestamp. |
 
-**Fields deliberately absent:** raw callback body, card data, provider secrets, failure/cancel/pending statuses, refund status, retry counters. Duplicate callbacks are no-ops and are observed through logs, not stored counters.
+  **Fields deliberately absent:** raw callback body, card data, provider secrets, failure/cancel/pending statuses, refund status, retry counters. Duplicate callbacks are no-ops and are observed through logs, not stored counters.
 
-Illustrative document:
+  Illustrative document:
 
-```json
-{
-  "_id": { "$oid": "691f1d20aa11bb001a4b0009" },
-  "bookingId": { "$oid": "691f1d10bf77a2001a4b0001" },
-  "provider": "SSLCOMMERZ",
-  "providerTransactionId": "txn_01J8ZR0P9Y",
-  "providerValidationId": "VAL-9F3C2",
-  "status": "SUCCEEDED",
-  "amount": { "amountMinor": 170000, "currency": "BDT" },
-  "receivedAt": { "$date": "2026-11-28T10:02:00Z" },
-  "createdAt": { "$date": "2026-11-28T10:02:00Z" },
-  "updatedAt": { "$date": "2026-11-28T10:02:00Z" }
-}
-```
+  ```json
+  {
+    "_id": { "$oid": "691f1d20aa11bb001a4b0009" },
+    "bookingId": { "$oid": "691f1d10bf77a2001a4b0001" },
+    "provider": "SSLCOMMERZ",
+    "providerTransactionId": "txn_01J8ZR0P9Y",
+    "providerValidationId": "VAL-9F3C2",
+    "status": "SUCCEEDED",
+    "amount": { "amountMinor": 170000, "currency": "BDT" },
+    "receivedAt": { "$date": "2026-11-28T10:02:00Z" },
+    "createdAt": { "$date": "2026-11-28T10:02:00Z" },
+    "updatedAt": { "$date": "2026-11-28T10:02:00Z" }
+  }
+  ```
 
 **Recommended validator intent (illustrative):** require `status == "SUCCEEDED"` in MVP; require `provider == "SSLCOMMERZ"`; require `currency == "BDT"`; require `providerTransactionId` to be present and non-empty.
 

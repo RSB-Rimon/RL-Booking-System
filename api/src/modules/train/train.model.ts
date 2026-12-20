@@ -1,4 +1,5 @@
 import { ObjectId } from "mongodb";
+import { db } from "../../config/db.ts";
 
 export interface ITrain {   
   _id?: string | ObjectId;
@@ -23,4 +24,7 @@ export interface ITrain {
 
   createdAt: string | Date;
   updatedAt: string | Date;
-}
+};
+
+export const trainCollection = db.collection<ITrain>("trains");
+  
