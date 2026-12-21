@@ -7,7 +7,7 @@ if (!mongoUri) {
   throw new Error("Missing required environment variable: MONGODB_URI");
 }
 
-const client = new MongoClient(mongoUri);
+export const client = new MongoClient(mongoUri);
 
 export const connectDB = async () => {
   await client.connect();

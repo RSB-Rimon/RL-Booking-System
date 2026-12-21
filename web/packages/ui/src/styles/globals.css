@@ -194,6 +194,19 @@
 .main-nav { flex: 1; justify-content: space-between; margin-left: 82px; }
 .nav-links { gap: 36px; }
 .auth-links { gap: 24px; }
+.signed-in-actions { position: relative; gap: 18px; }
+.user-dashboard-link { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; }
+.profile-avatar { display: block; width: 38px; height: 38px; flex: none; overflow: hidden; background: #e6f0f6; border: 1px solid #d9e5ed; border-radius: 50%; }
+.profile-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.user-dashboard-copy { display: grid; gap: 2px; }
+.user-dashboard-copy strong { max-width: 145px; overflow: hidden; color: #26394b; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.user-dashboard-copy small { color: #718191; font-size: 11px; }
+.sign-out-button { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; color: #536273; background: transparent; border: 1px solid #dce5ec; border-radius: 7px; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease; }
+.sign-out-button:hover:not(:disabled) { color: var(--blue); background: #f4f9fc; border-color: #b8d4e9; }
+.sign-out-button:disabled { cursor: wait; opacity: .65; }
+.sign-out-error { position: absolute; top: calc(100% + 5px); right: 0; width: max-content; max-width: 240px; color: #9b3434; font-size: 11px; }
+.session-placeholder { width: 112px; justify-content: flex-end; }
+.session-placeholder-dot { width: 40px; height: 10px; background: #e8eef2; border-radius: 999px; }
 
 .nav-link,
 .login-link {
@@ -372,6 +385,8 @@
   .nav-link { padding: 13px 2px; border-bottom: 1px solid #edf1f4; }
   .nav-link.active::after { display: none; }
   .auth-links { justify-content: flex-start; gap: 16px; }
+  .signed-in-actions { flex-wrap: wrap; row-gap: 12px; }
+  .sign-out-error { top: auto; right: auto; bottom: -16px; left: 0; }
   .register-link { min-height: 40px; }
   .hero-section { min-height: calc(100vh - 70px); padding: 48px 0 36px; }
   .hero-inner { width: calc(100% - 36px); }
