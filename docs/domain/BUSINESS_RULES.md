@@ -35,7 +35,7 @@ Rules that depend on deferred ambiguities are not defined as MVP rules. They are
 | BINV-014 | A passenger shall view only their own bookings. | A passenger cannot see another account’s booking records. | FR-018 |
 | BINV-015 | Operator and Admin shall view all bookings. | Operator/Admin booking views include all bookings. | FR-023 |
 | BINV-016 | Only Admin shall manage users and roles. | Passenger and Operator attempts to create users or change roles are denied. | FR-024, FR-025 |
-| BINV-017 | Operator and Admin may create and update train schedule fields and fare. | Passenger attempts to create or update trains are denied. | FR-020, FR-021 |
+| BINV-017 | Operator and Admin may create/update train schedule fields and fare. Operator access is limited to trains whose server-owned `createdBy` matches their session user id; Admin access is not owner-limited. | Passenger attempts to create or update trains are denied. | FR-020, FR-021, FR-025 |
 | BINV-018 | Staff shall not manually create or amend bookings. | No Operator or Admin flow can create or modify a booking. | FR-028 |
 | BINV-019 | Cancellation, refund workflow, and waitlist are unavailable in MVP. | No user role has access to those capabilities. | FR-026 |
 | BINV-020 | Seat class and seat number selection are unavailable in MVP. | Booking flow offers no class field and no seat-number field. | FR-027 |
@@ -127,7 +127,7 @@ flowchart TD
 | Payment success | Provider-reported success that triggers availability check. | SSLCommerz status mapping is deferred under AMB-002. |
 | Paid-unconfirmed | Payment succeeded but availability was insufficient. | Internal tracking is deferred under AMB-013. |
 | Manual refund | Refund handled outside the application within the stated 48-hour promise. | No in-app workflow or record is defined. |
-| Train occurrence | The thing selected by departure date during search. | Whether Train is a template or dated occurrence is deferred under DAMB-001. |
+| Train occurrence | One dated service document selected by departure date during search. | Capacity and confirmed count belong to that occurrence (ADR-0011). |
 
 ---
 

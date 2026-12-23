@@ -97,7 +97,7 @@ flowchart LR
 | User actions | Continue to booking; sign in if guest; return to results. |
 | System response | Authenticated passenger proceeds to SCR-006; guest proceeds to SCR-004. |
 | Success state | Train details displayed. |
-| Error states | Date occurrence identity deferred under DAMB-001. |
+| Error states | A service can become unavailable before booking; availability is checked again after provider success. |
 | Data rules | No seat class, seat number, coach, or seat map is shown. Availability is not held. |
 
 ### SCR-004 — Sign In

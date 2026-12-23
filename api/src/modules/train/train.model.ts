@@ -10,9 +10,13 @@ export interface ITrain {
   origin: string;
   destination: string;
 
+  departureDate: string;
+  arrivalDate: string;
   departureTime: string;
   arrivalTime: string;
   timezone: "Asia/Dhaka";
+
+  createdBy: string;
 
   fare: {
     amountMinor: number;

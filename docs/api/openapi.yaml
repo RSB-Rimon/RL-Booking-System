@@ -40,10 +40,10 @@ paths:
     get:
       tags: [Catalog]
       operationId: searchTrains
-      summary: Search trains by origin, destination, and departure date
+      summary: Search dated train services by origin, destination, and departure date
       description: |
-        Returns matching trains with advisory remaining seats. Departure-date
-        matching semantics are deferred under AMB-004; no reservation is created.
+        Returns services whose departure date exactly matches the requested date,
+        with advisory remaining seats. No reservation is created.
       security: []
       x-module: catalog
       parameters:
@@ -75,7 +75,8 @@ paths:
       summary: Create a train (Operator or Admin)
       description: |
         Capacity is fixed at 100 by the server. Supplying `capacity` is rejected
-        with `403 CAPACITY_CHANGE_FORBIDDEN`. No role may change capacity.
+        with `403 CAPACITY_CHANGE_FORBIDDEN`. `createdBy` is derived from the
+        validated session and is never accepted from the request body.
       x-module: catalog
       requestBody:
         required: true
@@ -134,9 +135,10 @@ paths:
       operationId: updateTrain
       summary: Update train schedule fields and fare (Operator or Admin)
       description: |
-        Only `name`, `number`, `origin`, `destination`, `departureTime`,
-        `arrivalTime`, and `fare` may be changed. Supplying `capacity` or
+        Only `name`, `number`, `origin`, `destination`, `departureDate`,
+        `arrivalDate`, `departureTime`, `arrivalTime`, and `fare` may be changed. Supplying `capacity` or
         `confirmedCount` is rejected with `403 CAPACITY_CHANGE_FORBIDDEN`.
+        Operators may update only trains they created; Admins may update any train.
       x-module: catalog
       parameters:
         - $ref: '#/components/parameters/TrainId'
@@ -550,7 +552,7 @@ components:
       name: departureDate
       in: query
       required: true
-      description: Departure date interpreted in Asia/Dhaka. Matching semantics are deferred under AMB-004.
+      description: Exact local departure-date match for a dated train service in Asia/Dhaka.
       schema:
         type: string
         format: date
@@ -820,7 +822,7 @@ components:
           type: boolean
     TrainBase:
       type: object
-      required: [id, name, number, origin, destination, departureTime, arrivalTime, fare, capacity, remainingSeats]
+      required: [id, name, number, origin, destination, departureDate, arrivalDate, departureTime, arrivalTime, fare, capacity, remainingSeats]
       properties:
         id:
           type: string
@@ -833,6 +835,14 @@ components:
           type: string
         destination:
           type: string
+        departureDate:
+          type: string
+          format: date
+          description: Local service date in Asia/Dhaka.
+        arrivalDate:
+          type: string
+          format: date
+          description: Local arrival date in Asia/Dhaka; may be the following day for overnight services.
         departureTime:
           type: string
           description: Local time in Asia/Dhaka.
@@ -1037,7 +1047,7 @@ components:
           $ref: '#/components/schemas/Pagination'
     CreateTrainRequest:
       type: object
-      required: [name, number, origin, destination, departureTime, arrivalTime, fare]
+      required: [name, number, origin, destination, departureDate, arrivalDate, departureTime, arrivalTime, fare]
       additionalProperties: false
       description: '`capacity` is not accepted; the server fixes it at 100.'
       properties:
@@ -1053,6 +1063,14 @@ components:
         destination:
           type: string
           minLength: 1
+        departureDate:
+          type: string
+          format: date
+          description: Local service date in Asia/Dhaka.
+        arrivalDate:
+          type: string
+          format: date
+          description: Local arrival date in Asia/Dhaka; may be the following day for overnight services.
         departureTime:
           type: string
           example: '08:30'
@@ -1090,6 +1108,12 @@ components:
         destination:
           type: string
           minLength: 1
+        departureDate:
+          type: string
+          format: date
+        arrivalDate:
+          type: string
+          format: date
         departureTime:
           type: string
         arrivalTime:

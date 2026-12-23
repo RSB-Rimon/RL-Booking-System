@@ -28,7 +28,7 @@ export function Login() {
         return
       }
 
-      router.replace("/")
+      router.replace("/dashboard")
       router.refresh()
     } catch {
       setErrorMessage("We couldn't reach the authentication service. Please try again.")

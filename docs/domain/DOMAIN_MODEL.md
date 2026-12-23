@@ -53,7 +53,7 @@ The MVP domain excludes:
 | VO-001 | `Role` | One of `PASSENGER`, `OPERATOR`, or `ADMIN`. | ROLE-001–003 |
 | VO-002 | `StationRef` | An origin or destination reference. Exact format is unresolved. | FR-005, FR-006, AMB-012 |
 | VO-003 | `RouteKey` | MVP route concept: origin plus destination only. It is not a full path topology. | FR-005, FR-006 |
-| VO-004 | `Schedule` | Departure time, arrival time, and Bangladesh timezone context. Date binding is unresolved. | FR-006, FR-007, FR-020, DAMB-001 |
+| VO-004 | `Schedule` | Departure and arrival local dates and 24-hour times, interpreted in Bangladesh timezone. | FR-006, FR-007, FR-020, ADR-0011 |
 | VO-005 | `Money` | An amount expressed in BDT. | FR-008, FR-017, CON-006 |
 | VO-006 | `SeatInventory` | Count-based inventory: capacity 100 and confirmed count. Remaining seats = 100 − confirmed tickets. | FR-013, NFR-001, AMB-005 resolved |
 | VO-007 | `TicketQuantity` | Number of tickets requested in a booking. Valid range is 1 to remaining seats. | FR-009 |
@@ -235,7 +235,7 @@ classDiagram
     Payment "1" --> "1" PaymentOutcome : outcome
     ConfirmationEmailContent ..> Booking : generated from
 
-    note for Schedule "Date binding is unresolved (DAMB-001)."
+    note for Schedule "One Train is one dated service occurrence (ADR-0011)."
     note for SeatInventory "Remaining seats = 100 minus confirmed tickets. No hold count exists in MVP."
     note for RefundNotice "Exact text: Ticket is not available anymore. Your money will be refunded in 48 hours."
     note for PaymentOutcome "Only provider-reported success is defined. Other outcomes are deferred."
@@ -446,7 +446,7 @@ stateDiagram-v2
 |---|---|---|---|
 | Route | Origin/destination pair only, represented by `RouteKey`. No topology. | In MVP, limited form. | FR-005, FR-006 |
 | Intermediate stop | Not modeled in MVP. No requirement defines stop order, names, or timing. | Deferred. | No SRS requirement |
-| Schedule | Departure time, arrival time, and Bangladesh timezone. Date binding to a specific occurrence is unresolved. | In MVP, partial. | FR-006, FR-007, FR-020, DAMB-001 |
+| Schedule | Departure and arrival dates and times in Bangladesh timezone, on one dated service occurrence. | In MVP. | FR-006, FR-007, FR-020, ADR-0011 |
 | Journey segment | Not modeled in MVP because segments require stops. | Deferred. | No SRS requirement |
 | Coach | Not modeled in MVP. | Deferred. | FR-027, CON-004 |
 | Seat | Only count-based capacity exists. No seat identity or selection. | In MVP as a count, not an entity. | FR-013, CON-001, FR-027 |
@@ -509,9 +509,9 @@ classDiagram
 | Passenger | A user role that can book and view own bookings. |
 | Operator | A staff role that can manage trains and view all bookings. |
 | Admin | A staff role that can manage users/roles and has full staff visibility. |
-| Train | A bookable train with schedule, route key, fare, and fixed capacity. Exact dated-service identity is deferred. |
+| Train | One bookable dated service occurrence with schedule, route key, fare, and fixed capacity. |
 | RouteKey | The MVP route concept: origin plus destination. It is not a full route path. |
-| Schedule | Departure and arrival times displayed in Bangladesh timezone. |
+| Schedule | Departure and arrival local dates and times displayed in Bangladesh timezone. |
 | Seat inventory | Count-based capacity of 100 and confirmed ticket count. |
 | Remaining seats | Capacity minus confirmed tickets. Displayed before payment but not guaranteed. |
 | Booking | A passenger’s ticket request and its state up to confirmation or refund notice. |
@@ -535,7 +535,7 @@ classDiagram
 
 | ID | Ambiguity | Linked SRS item | MVP treatment |
 |---|---|---|---|
-| DAMB-001 | Is a `Train` a reusable schedule template or a specific dated service? | AMB-004, AMB-011 | Unresolved; no dated-service lifecycle defined. |
+| DAMB-001 | Is a `Train` a reusable schedule template or a specific dated service? | AMB-004, AMB-011 | Resolved by ADR-0011: one Train is one dated service occurrence; search matches departure date exactly. |
 | DAMB-002 | Should the full route contain ordered intermediate stops? | No direct SRS requirement | Out of MVP. |
 | DAMB-003 | What defines a journey segment between stops? | No direct SRS requirement | Out of MVP. |
 | DAMB-004 | Are coaches and seats modeled as identities in any future version? | AMB-012, FR-027 | Out of MVP. |

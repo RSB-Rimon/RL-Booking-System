@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { LogOut, Menu, TrainFront, X } from "lucide-react"
 import { authClient } from "../lib/auth"
 
@@ -17,6 +17,7 @@ export function Navbar() {
   const [isSigningOut, setIsSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState("")
   const router = useRouter()
+  const pathname = usePathname()
   const { data: session, isPending: isSessionPending } = authClient.useSession()
 
   async function handleSignOut() {
@@ -75,6 +76,16 @@ export function Navbar() {
                 {item.label}
               </Link>
             ))}
+            {user && (
+              <Link
+                aria-current={pathname.startsWith("/dashboard") ? "page" : undefined}
+                className={pathname.startsWith("/dashboard") ? "nav-link active" : "nav-link"}
+                href="/dashboard"
+                onClick={() => setMenuOpen(false)}
+              >
+                Dashboard
+              </Link>
+            )}
           </div>
           {user ? (
             <div className="auth-links signed-in-actions">

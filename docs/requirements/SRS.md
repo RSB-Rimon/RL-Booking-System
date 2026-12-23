@@ -73,8 +73,8 @@
 
 | ID | Requirement |
 |---|---|
-| FR-005 | The system shall accept search criteria consisting of origin, destination, and departure date. |
-| FR-006 | For each matching train, the system shall display train name/number, origin, destination, departure time, arrival time, fare, and remaining seats. |
+| FR-005 | The system shall accept search criteria consisting of origin, destination, and departure date, and match that date to a dated train service. |
+| FR-006 | For each matching train service, the system shall display train name/number, origin, destination, departure date/time, arrival date/time, fare, and remaining seats. |
 | FR-007 | The system shall display all train times in Bangladesh timezone. |
 | FR-008 | The system shall display all fares in BDT. |
 
@@ -116,8 +116,8 @@
 
 | ID | Requirement |
 |---|---|
-| FR-020 | An Operator or Admin shall be able to create a train using train name/number, origin, destination, departure time, arrival time, and fare. |
-| FR-021 | An Operator or Admin shall be able to update train schedule fields and fare. |
+| FR-020 | An Operator or Admin shall be able to create a dated train service using train name/number, origin, destination, departure date/time, arrival date/time, and fare. |
+| FR-021 | An Operator or Admin shall be able to update train route, dates, times, and fare; an Operator may manage only services they created, while an Admin may manage any service. |
 | FR-022 | The system shall set train capacity to 100 at creation and reject any later capacity change. |
 | FR-023 | An Operator or Admin shall be able to view all bookings. |
 | FR-024 | An Admin shall be able to create users and change user roles. |

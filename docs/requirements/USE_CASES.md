@@ -143,7 +143,7 @@
 1. The actor provides origin, destination, and departure date.
 2. The system evaluates those search criteria.
 3. The system displays matching trains.
-4. Each result shows train name/number, origin, destination, departure time, arrival time, fare, and remaining seats.
+4. Each result shows train name/number, origin, destination, departure date/time, arrival date/time, fare, and remaining seats.
 5. Times are displayed in Bangladesh timezone and fares are displayed in BDT.
 
 **Alternative flows:**
@@ -162,7 +162,7 @@
 - Matching train data has been displayed.
 - No booking, hold, reservation, or capacity change has been created.
 
-**Related requirements:** FR-003, FR-005, FR-006, FR-007, FR-008, PERM-001, BR-001; deferred: AMB-004, DAMB-001.
+**Related requirements:** FR-003, FR-005, FR-006, FR-007, FR-008, PERM-001, BR-001; deferred: AMB-004.
 
 ---
 
@@ -175,7 +175,7 @@
 
 **Main success scenario:**
 
-1. The system displays the selected train's name/number, origin, destination, departure time, arrival time, fare, and remaining seats.
+1. The system displays the selected dated service's name/number, origin, destination, departure date/time, arrival date/time, fare, and remaining seats.
 2. The system displays train times in Bangladesh timezone and fare in BDT.
 3. The system presents remaining seats as advisory before payment.
 4. The actor reviews the single-train selection.
@@ -189,7 +189,7 @@
 
 **Exception flows:**
 
-- E1 — The selected train no longer represents an approved dated-service occurrence. The Train-versus-dated-service ambiguity remains unresolved under DAMB-001; no dated-service lifecycle is invented here.
+- E1 — The selected dated service is no longer available. No booking, hold, reservation, or capacity change is created by reviewing the service.
 - E2 — The actor attempts to select a seat, coach, class, intermediate stop, segment, or connecting journey. Those capabilities do not exist in MVP.
 
 **Postconditions:**
@@ -198,7 +198,7 @@
 - Remaining seats are understood as advisory, not reserved.
 - No hold, reservation, seat assignment, or capacity change exists.
 
-**Related requirements:** FR-006, FR-007, FR-008, FR-027, PERM-001; deferred: AMB-004, DAMB-001, DCON-001–DCON-005.
+**Related requirements:** FR-006, FR-007, FR-008, FR-027, PERM-001; deferred: AMB-004, DCON-001–DCON-005.
 
 ---
 
@@ -432,8 +432,8 @@
 
 **Main success scenario:**
 
-1. For creation, the staff member provides train name/number, origin, destination, departure time, arrival time, and fare.
-2. The system sets capacity to 100 at creation.
+1. For creation, the staff member provides train name/number, origin, destination, departure date/time, arrival date/time, and fare for one dated service.
+2. The system derives the creator user id from the authenticated session and sets capacity to 100 at creation.
 3. For update, the staff member changes only schedule fields and fare.
 4. The system saves the permitted train data.
 5. Displayed times remain in Bangladesh timezone and fares remain in BDT.
@@ -447,7 +447,8 @@
 
 - E1 — The request includes a capacity change. The change is rejected; capacity remains 100.
 - E2 — A Passenger attempts to create or update a train. The attempt is denied through UC-014.
-- E3 — Field formatting or validation beyond the approved field set is deferred under AMB-012.
+- E3 — An Operator attempts to update or delete a train created by another user. Access is denied; the service's `createdBy` value is server-owned.
+- E4 — Field formatting or validation beyond the approved field set is deferred under AMB-012.
 
 **Postconditions:**
 
@@ -619,7 +620,7 @@ These items are intentionally not resolved as use case behavior.
 | AMB-011 | Performance, uptime, accessibility, device support, retention, audit | No product behavior defined; not converted into use case steps. |
 | AMB-012 | Formatting rules for names, train fields, and money | Currency and timezone are fixed; precise formats are deferred. |
 | AMB-013 | Internal tracking for manual refunds | Refund notice exists; no in-app exception record or admin view. |
-| DAMB-001 | Train template versus specific dated service | Departure date is accepted in search; occurrence identity/matching semantics remain unresolved. |
+| DAMB-001 | Train template versus specific dated service | Resolved by ADR-0011: one train document represents one dated service; exact departure-date search and per-service capacity apply. |
 | DAMB-005 | Booking identity before confirmation | Pending booking exists as a workflow concept; no product-visible reference is defined. |
 | DAMB-009 | Paid-but-unconfirmed tracking | Passenger notice exists; tracking remains outside the application. |
 | DCON-001–DCON-005 | Full route topology, stops, journey segments, coaches, seats | Out of MVP; no journey/seat-selection use case is invented. |

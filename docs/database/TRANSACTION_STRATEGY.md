@@ -261,7 +261,7 @@ No transaction, collection, or field is defined for the following:
 
 | Item | Impact when resolved |
 |---|---|
-| AMB-001 dated-service identity | Capacity counter moves to a dated occurrence; the guard and unique keys change accordingly. |
+| Dated-service identity | Resolved by ADR-0011; capacity and confirmed-count guard remain on the dated `trains` document selected by `trainId`. |
 | AMB-002 provider status mapping | Additional payment-status transitions and possibly separate handling per outcome. |
 | AMB-003 email failure behavior | Post-commit outbox or retry transaction may be required. |
 | AMB-007 booking reference format | Reference generation and uniqueness/collation rules must be finalized. |

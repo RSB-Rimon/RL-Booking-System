@@ -96,7 +96,7 @@ flowchart TD
 **User actions:** select train; review details; continue or sign in.  
 **System responses:** display route, schedule, fare, and remaining seats; enforce login before booking.  
 **Success states:** authenticated passenger proceeds to passenger information.  
-**Error states:** quantity above remaining seats is rejected later; date occurrence identity deferred under DAMB-001.
+**Error states:** quantity above remaining seats is rejected later; unavailable service handling follows the booking availability rules.
 
 ---
 

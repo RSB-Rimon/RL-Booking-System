@@ -107,7 +107,27 @@ Email verification is not an MVP flow; this collection may remain empty. Its str
 ## 3. Application collections
 
 ### 3.1 `trains`
-  
+
+One document represents one dated train service occurrence. Capacity and confirmed count belong to that occurrence.
+
+| Field | BSON type | Required | Notes |
+|---|---|---:|---|
+| `_id` | ObjectId | Yes | Application identifier. |
+| `name` | string | Yes | Train display name. |
+| `number` | string | Yes | Train number/code. |
+| `origin` | string | Yes | Origin station name. |
+| `destination` | string | Yes | Destination station name. |
+| `departureDate` | string | Yes | `YYYY-MM-DD`, local date in Asia/Dhaka; identifies the occurrence used by search. |
+| `arrivalDate` | string | Yes | `YYYY-MM-DD`, local date in Asia/Dhaka; may be later than departure date for an overnight journey. |
+| `departureTime` | string | Yes | Local 24-hour `HH:MM` time in Asia/Dhaka. |
+| `arrivalTime` | string | Yes | Local 24-hour `HH:MM` time in Asia/Dhaka. |
+| `timezone` | string | Yes | Constant `Asia/Dhaka`. |
+| `createdBy` | string | Yes | Better Auth user id derived from the authenticated Operator/Admin session; never accepted from the request body. |
+| `fare` | Money | Yes | `{ amountMinor, currency: "BDT" }`. |
+| `capacity` | int | Yes | Fixed at `100`; immutable. |
+| `confirmedCount` | int | Yes | `0..capacity`; changed only in the payment-success transaction. |
+| `createdAt` | Date | Yes | Creation timestamp. |
+| `updatedAt` | Date | Yes | Last update timestamp. |
 
 **Recommended validator intent (illustrative, not code):** require the listed fields and types; require `capacity` to equal `100`; require `0 <= confirmedCount <= capacity`; require `currency` to be `"BDT"`; reject unknown status fields. Do not apply validators to Better Auth collections.
 
@@ -246,7 +266,7 @@ Illustrative paid-but-unconfirmed document:
 
 | Tempting field | Why it is absent | Required resolution |
 |---|---|---|
-| `trains.serviceDate` | Would decide template vs dated service. | DAMB-001 / AMB-004 |
+| `trains.serviceDate` | Redundant with the approved `departureDate` and `arrivalDate` fields. | ADR-0011 |
 | `trains.stops` or `journeySegments` | Would introduce route topology. | DCON-001–DCON-003 |
 | `trains.coaches`, `train.seats` | Would introduce seat identity. | DCON-004, DCON-005 |
 | `bookings.seatHoldExpiresAt` | Would reintroduce holds. | Approved no-hold decision |
@@ -261,5 +281,5 @@ Illustrative paid-but-unconfirmed document:
 
 - Adding an optional field is safe; adding a required field to existing documents requires a backfill plan that is not defined here.
 - Changing the meaning of `bookingReference` (format, case, or collation) requires an index rebuild; see `INDEX_STRATEGY.md`.
-- If DAMB-001 is resolved toward dated services, do not add a date to the existing `trains` documents as a shortcut. Introduce a dated-service representation and migrate capacity counts deliberately.
+- Existing train records without `departureDate` and `arrivalDate` require a deliberate migration before they satisfy the current required schema. Capacity remains on each dated service document (ADR-0011).
 - Collection validators, if adopted, should be introduced after data is clean; the adapter's own collections must remain untouched.

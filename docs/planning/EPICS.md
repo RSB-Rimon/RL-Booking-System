@@ -56,7 +56,7 @@
 
 **Tasks:** T-001, T-002, T-003, T-004.
 
-**Dependencies / gates:** T-001 must settle `PLAN-D-01` (train vs dated-service) before T-004 index design is frozen. No predecessor epic.
+**Dependencies / gates:** Dated-service identity is resolved by ADR-0011. T-001 remains the other M0 decision gate. No predecessor epic.
 
 **Deliverables:** decision log, two project skeletons, shared contract package, OpenAPI-aligned schemas, Atlas cluster and index/validator scripts, CI baseline.
 
@@ -92,7 +92,7 @@
 
 **In scope:** `trains` model with immutable `capacity: 100` and authoritative `confirmedCount`; staff create/update API; public search/detail/availability reads; derived `remainingSeats`; provisional sort allowlist; search/detail/staff screens SCR-001–003 and SCR-013–016.
 
-**Not in scope:** dated-service lifecycle until `PLAN-D-01` is resolved; stations collection; stops/segments/coaches/seats; capacity editing; availability cache; final search validation/empty-state product rules (AMB-004 deferred).
+**Not in scope:** recurring timetable templates and automatic service generation; stations collection; stops/segments/coaches/seats; capacity editing; availability cache; final search validation/empty-state product rules (AMB-004 deferred).
 
 **Requirements addressed:** FR-003, FR-005–FR-008, FR-020–FR-022; NFR-003/NFR-004/NFR-008; PERM-001/PERM-007/PERM-008; BINV-001/BINV-006/BINV-017; CON-001/CON-003/CON-006/CON-007; AC-UC-003/004/011/012 series.
 
@@ -263,7 +263,7 @@
 | PLAN-A-01 | The approved v2 baselines are authoritative; deferred items stay out of MVP. | Any newly approved behavior requires new requirements, use cases and ACs before tasks are added. |
 | PLAN-A-02 | Frontend can implement approved screens against shared contracts/mocks before backend endpoints are complete. | Frontend tasks move after their API tasks; critical path lengthens. |
 | PLAN-A-03 | A transaction-capable Atlas cluster and provider sandbox accounts can be provisioned. | M1/M2 gates cannot be met; escalate at T-001/T-004. |
-| PLAN-A-04 | Constraint `capacity: 100` and `confirmedCount` remain on a single train document until DAMB-001 is resolved. | T-011/T-018/T-019 need rework if dated-service identity is introduced. |
+| PLAN-A-04 | Constraint `capacity: 100` and `confirmedCount` remain on a single dated train service document, per ADR-0011. | Capacity invariants and payment transaction refer to one dated service `trainId`. |
 | PLAN-A-05 | Email provider preference "Resend" in ADR-0007 is a preference, not a final selection. | T-027 adapter changes; interface stays provider-agnostic. |
 | PLAN-A-06 | No sprint cadence is used because sprint length and team capacity are unknown. | If approved, tasks can be grouped into sprints using `PROJECT_TIMELINE.md` formulas. |
 
@@ -271,7 +271,6 @@
 
 | ID | Decision needed | Owner (proposed) | Blocks / affects | Source |
 |---|---|---|---|---|
-| PLAN-D-01 | Train template vs dated service; what `departureDate` matches | Product + architecture | T-001, T-004, T-011, T-013, T-015 | AMB-004, DAMB-001 |
 | PLAN-D-02 | Booking reference format/generator and collation | Product + backend | T-001, T-019, T-018 | AMB-007 |
 | PLAN-D-03 | Controlled initial Admin bootstrap procedure | Product + operations | T-001, T-010, release gate | AMB-009 |
 | PLAN-D-04 | SSLCommerz sandbox credentials, exact callback fields and hash verification procedure | Backend + operations | T-024, T-025, T-026 | AMB-002 (status mapping stays deferred) |

@@ -33,7 +33,7 @@ These items remain unresolved in the approved baselines. The API design stays ne
 | AMB-011 | Performance, uptime, retention, audit targets | Rate limits, retention APIs, audit endpoints | No rate-limit contract, retention API, or audit endpoint is defined. |
 | AMB-012 | Formatting rules for names, train fields, money | Precise format constraints | Minimal structural validation only; display formatting remains deferred. |
 | AMB-013 | Internal refund tracking | Refund/exception endpoints | No refund endpoint or admin exception view exists. |
-| DAMB-001 | Train template vs dated service | Meaning of `departureDate` and availability keys | `departureDate` is accepted as a search criterion; matching semantics stay deferred. Availability is keyed by the current `trainId`. |
+| DAMB-001 | Train template vs dated service | Meaning of `departureDate` and availability keys | Resolved by ADR-0011: one train document is one dated occurrence; search matches `departureDate` exactly and availability is keyed by that occurrence's `trainId`. |
 
 ---
 
@@ -123,7 +123,7 @@ Unauthorized session requests return `401 UNAUTHENTICATED`; authenticated but in
   - `quantity` is an integer between 1 and 100.
   - `passengerNames.length === quantity`.
   - `origin` and `destination` are non-empty strings; identical values are accepted structurally but search-result semantics are deferred under AMB-004.
-  - `departureDate` is `YYYY-MM-DD`, interpreted in Asia/Dhaka.
+  - `departureDate` and `arrivalDate` are `YYYY-MM-DD` local dates in Asia/Dhaka. Search matches `departureDate` exactly; an overnight service may arrive on a later date.
   - `sort` and filter fields must be on the endpoint allowlist.
 - Business validation (for example, quantity versus current remaining seats) is performed by the application/domain service, not by the route handler. See `BUSINESS_RULES.md` BINV-003 and BINV-005.
 
@@ -207,7 +207,7 @@ Response envelope:
 
 | Endpoint | Filters | Sort allowlist (default first) | Status |
 |---|---|---|---|
-| `GET /trains` | `origin` (required), `destination` (required), `departureDate` (required) | `departureTime:asc`, `fare:asc`, `createdAt:desc` | Sort fields provisional under AMB-004. |
+| `GET /trains` | `origin` (required), `destination` (required), `departureDate` (required) | `departureTime:asc`, `fare:asc`, `createdAt:desc` | `departureDate` matches the dated service exactly. Sort fields remain provisional under AMB-004. |
 | `GET /bookings` | `status`, `trainId`, `fromDate`, `toDate`, `userId` (staff only) | `createdAt:desc`, `confirmedAt:desc` | Stable for v1. |
 
 - Offset pagination is used for v1. Cursor pagination may be introduced in a later version without breaking v1.
@@ -223,7 +223,7 @@ Response envelope:
 
 #### `GET /api/v1/trains`
 
-Search trains. Response: paginated `TrainSummary` including advisory `remainingSeats`. Requires public access; no session.
+Search dated train services. Response: paginated `TrainSummary` including service dates and advisory `remainingSeats`. The requested `departureDate` matches exactly. Requires public access; no session.
 
 Query example: `?origin=Dhaka&destination=Chattogram&departureDate=2026-12-05&page=1&pageSize=20&sort=departureTime:asc`
 
@@ -319,7 +319,7 @@ The message is generated server-side from the approved constant; it is never rea
 
 #### `POST /api/v1/trains`
 
-Operator/Admin create a train. Request:
+An authenticated Operator or Admin creates one dated train service. The server stores `createdBy` from the validated session user id; the request cannot select an owner. Request:
 
 ```json
 {
@@ -327,6 +327,8 @@ Operator/Admin create a train. Request:
   "number": "EX-101",
   "origin": "Dhaka",
   "destination": "Chattogram",
+  "departureDate": "2026-12-05",
+  "arrivalDate": "2026-12-05",
   "departureTime": "08:30",
   "arrivalTime": "17:45",
   "fare": { "amountMinor": 85000, "currency": "BDT" }
@@ -337,7 +339,7 @@ Operator/Admin create a train. Request:
 
 #### `PATCH /api/v1/trains/{trainId}`
 
-Operator/Admin update schedule fields and fare only. `capacity` and `confirmedCount` are server-owned; supplying either returns `403 CAPACITY_CHANGE_FORBIDDEN`. At least one allowed field is required. Confirmed bookings are not affected by later train edits because they store their own paid amount and details.
+Operator/Admin update route, departure/arrival dates and times, and fare only. An Operator may target only a train whose server-owned `createdBy` matches the session user id; Admin may target any train. `capacity` and `confirmedCount` are server-owned; supplying either returns `403 CAPACITY_CHANGE_FORBIDDEN`. At least one allowed field is required. Confirmed bookings are not affected by later train edits because they store their own paid amount and details. The PATCH operation remains a documented future endpoint until its implementation is requested.
 
 ### 6.4 Admin user and role management — `identity` and `admin` modules
 
@@ -529,7 +531,6 @@ sequenceDiagram
 | Additional registration/profile fields | AMB-006 |
 | Cross-submission deduplication endpoint or key | AMB-008 |
 | Rate-limit contract, retention/audit endpoints | AMB-011 |
-| Dated-service/search-by-service-date parameters | DAMB-001 |
 
 ---
 

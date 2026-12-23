@@ -137,7 +137,6 @@ The approved baseline explicitly leaves the following unresolved. They are recor
 | AMB-011 | Performance, uptime, accessibility, browser/device, retention, audit | Deferred NFRs; no product behavior invented. |
 | AMB-012 | Formatting rules for names, train fields, money | BDT and timezone asserted; precise formats deferred. |
 | AMB-013 | Internal tracking for manual refunds | AC-UC-008-04 asserts absence of an in-app view. |
-| DAMB-001 | Train template versus dated service | UC-004 E1; date accepted as a search criterion, semantics unresolved. |
 | DAMB-005 | Booking identity before confirmation | UC-005 postcondition; no product-visible pre-confirmation reference defined. |
 | DAMB-009 | Paid-but-unconfirmed tracking | UC-008 E1; tracking outside application. |
 | DCON-001–DCON-005 | Route topology, stops, journey segments, coaches, seats | UC-004 E2 and AC-UC-015-03 assert absence. |

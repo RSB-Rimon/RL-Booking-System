@@ -52,7 +52,7 @@ Notes:
 | Index specification | Type | Serves | Notes |
 |---|---|---|---|
 | `{ _id: 1 }` | Unique (default) | All train lookups and the atomic capacity update | Built automatically by MongoDB. |
-| `{ origin: 1, destination: 1, departureTime: 1 }` | Non-unique compound | Public train search (FR-005, FR-006) and time-ordered display | Supports equality on origin+destination and ordered/scanned departure time. When DAMB-001 is resolved and a service date is introduced, this should become `{ origin: 1, destination: 1, serviceDate: 1, departureTime: 1 }`. |
+| `{ origin: 1, destination: 1, departureDate: 1, departureTime: 1 }` | Non-unique compound | Public train search (FR-005, FR-006) and time-ordered display | Supports exact origin, destination, and departure-date matching, then orders matching services by departure time. |
 
 Rationale for not indexing other train fields: `capacity` and `confirmedCount` are accessed only through `_id`; `name`, `number`, `fare`, and timestamps are not query predicates in MVP.
 
@@ -90,7 +90,7 @@ session   : token (unique), userId                  [Better Auth]
 account   : userId                                  [Better Auth]
 verification : identifier                           [Better Auth]
 
-trains    : _id (unique), (origin, destination, departureTime)
+trains    : _id (unique), (origin, destination, departureDate, departureTime)
 bookings  : _id (unique), providerTransactionId (unique),
             (userId, createdAt desc), (trainId, status),
             (status, createdAt desc), (createdAt desc),
@@ -119,8 +119,6 @@ payments  : _id (unique), providerTransactionId (unique), bookingId
 
 | Index | Depends on | Why it is not defined now |
 |---|---|---|
-| `{ origin: 1, destination: 1, serviceDate: 1, departureTime: 1 }` on `trains` | DAMB-001 / AMB-004 | No dated-service concept exists yet. |
-| Unique `{ trainId: 1, serviceDate: 1 }` on a future dated-service collection | DAMB-001 | Would resolve template vs occurrence identity. |
 | Indexes on stop order or segment endpoints | DCON-002, DCON-003 | Stops and segments are out of MVP. |
 | Coach/seat identity indexes | DCON-004, DCON-005 | Seat identity is out of MVP. |
 | Refund/exception indexes | AMB-013 | No in-app refund tracking exists. |

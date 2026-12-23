@@ -30,7 +30,6 @@ The items below are unresolved in the approved product/domain/architecture basel
 
 | ID | Source | Unresolved question | Database impact | Conservative MVP stance in this design | Revisit when resolved |
 |---|---|---|---|---|---|
-| AMB-004 / DAMB-001 | SRS, Domain Model | Is a `Train` a reusable schedule template or a specific dated service? | Decides whether capacity/confirmed count belongs to a train document or to a `(train, serviceDate)` occurrence, and whether search filters a date-bound field. | One `trains` document owns one fixed capacity and one confirmed count. No date field is stored on the train. The departure date is accepted as search input but its matching semantics remain deferred. | Add a service-date representation (likely a dated occurrence document or `serviceDate` field), a unique key for the occurrence, and per-occurrence capacity indexes. |
 | AMB-012 / DAMB-008 | SRS, Domain Model | Station reference format and validation rules. | Decides whether origin/destination is a string code or a reference to a station collection. | `origin` and `destination` are plain strings. No station collection exists in MVP. | Introduce a `stations` collection or change field types if a structured reference is required. |
 | AMB-012 | SRS | Exact total-paid calculation, rounding, and formatting. | Decides how amounts are computed and displayed, not the storage primitive. | Amounts are stored as integer BDT minor units (paisa) to avoid floating-point drift. The server computes the value; the database stores what the server decided. | Adjust computation/formatting rules; storage representation may remain integer minor units. |
 | AMB-007 / DAMB-005 | SRS, Domain Model | Booking reference format, and what identifies a booking before confirmation. | Decides when a reference can exist, its uniqueness semantics (case, whitespace, collation), and which key a callback correlates to. | Pre-confirmation identity is the internal booking `_id`. `bookingReference` exists only on confirmed bookings and is unique via a partial index. Format is not defined here. | Define format, collation, and generation point; update the unique index definition (collation cannot be changed in place). |
@@ -38,6 +37,7 @@ The items below are unresolved in the approved product/domain/architecture basel
 | AMB-003 | SRS | Confirmation email delivery failure behavior. | Decides whether delivery attempts/status or an outbox store is needed. | No email collection, outbox, or delivery-status field exists. A send failure is logged outside the database. | Add an outbox/attempt record and retry state if approved. |
 | AMB-006 | SRS | Registration field validation. | Decides whether user documents need extra profile fields beyond Better Auth core. | Only Better Auth core user fields plus the server-owned `role` field are stored. | Add validated profile fields to `user.additionalFields` if approved. |
 | AMB-008 / EX-011 | SRS | Product behavior for duplicate booking submissions and repeated confirmations. | Decides whether separate submissions for the same journey/user should be deduplicated. | Repeated callbacks for the **same provider transaction** are technically idempotent. Deduplication of **separate submissions** is not implemented and is not invented. | Add a product-defined deduplication key/rule before claiming duplicate-submission protection. |
+
 | AMB-009 | SRS, Architecture | Initial Admin provisioning. | Decides whether a bootstrap mechanism or collection is needed. | No bootstrap collection. The first Admin must be provisioned by a controlled operational action before launch. | Define an audited bootstrap procedure if product approves one. |
 | AMB-011 | SRS | Retention, audit, performance, uptime, and other NFR targets. | Decides TTL indexes, audit collections, and archival rules. | No TTL indexes and no audit collection in MVP. Timestamps are retained on documents; operational events go to logs. | Define a retention schedule, then add TTL indexes and/or an append-only audit collection. |
 | AMB-013 / DAMB-009 | SRS, Domain Model | Internal tracking of paid-but-unconfirmed cases for manual refund. | Decides whether a refund record or admin exception view exists. | A booking may reach `PAID_UNCONFIRMED` with a provider transaction reference, but there is **no refunds collection, refund state machine, or admin refund view**. The refund itself is manual and outside the application. | Add a refund/exception collection and workflow if approved. |
@@ -152,7 +152,7 @@ erDiagram
 | Data | Decision | Rationale |
 |---|---|---|
 | Route fields (`origin`, `destination`) | Embedded scalar strings in `trains`. | MVP route is an origin/destination pair only (VO-003); no topology exists. |
-| Schedule (`departureTime`, `arrivalTime`, timezone context) | Embedded subdocument in `trains`. | Always read with the train; no independent lifecycle. |
+| Schedule (`departureDate`, `arrivalDate`, `departureTime`, `arrivalTime`, timezone context) | Embedded fields in one dated `trains` service document. | Dates, times, route, fare, and capacity are read with the service occurrence; no separate template lifecycle exists in MVP. |
 | Fare (`Money`) | Embedded value in `trains` and copied into the booking/payment record where needed. | Fixed per train; avoids a join on history/email paths. |
 | Seat inventory | Two scalar fields on `trains` (`capacity`, `confirmedCount`). | Count-based only; no seat documents. |
 | Tickets / passenger names | Embedded array in `bookings`. | 1..* within one aggregate; always read with the booking; no independent identity in MVP. |
@@ -193,7 +193,7 @@ If a future version adopts them, the extension points are:
 
 | Future concept | Likely extension | Constraint |
 |---|---|---|
-| Dated service / service date | A dated occurrence identity, with capacity tracked per occurrence | Requires resolving DAMB-001 first; do not add a date to the current train document as a shortcut. |
+| Recurring timetable template / automatic service generation | A future schedule-template collection or generation process | Not part of ADR-0011; no recurring service or background generation behavior is defined. |
 | Ordered stops | A separate ordered collection or embedded ordered array under a future route aggregate | Requires resolving DCON-002; not a field on `trains`. |
 | Journey segments | Referenced segments keyed by stop pair | Requires stops to exist first. |
 | Coaches and seats | Separate seat inventory keyed by coach/seat identity | Must not replace the MVP count-based counter without a migration decision. |

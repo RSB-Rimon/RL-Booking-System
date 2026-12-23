@@ -12,7 +12,7 @@
 - Subtasks (`T-nnn-Sm`) are execution detail inside a task; they are not separately estimated.
 - `P0` = MVP or release gate / critical correctness; `P1` = required MVP scope; `P2` = quality work after the core slice works. Priorities are proposed.
 - Requirements referenced: `BR` business, `FR` functional, `NFR` non-functional, `PERM` permission, `CON` constraint, `EX` exceptional scenario, `BINV` business invariant, `AC-UC` acceptance criterion, `UC` use case, `SCR` screen, `ADR` architecture decision.
-- Deferred product items (`AMB-002` status mapping, `AMB-003` email retry, `AMB-004` final search rules, `AMB-006` field validation, `AMB-007` reference format, `AMB-008` duplicate-submission product behavior, `AMB-013` refund tracking, `DAMB-001` service identity, `DCON-*`, etc.) are **not** converted into features. Tasks only implement the approved conservative technical stance.
+- Deferred product items (`AMB-002` status mapping, `AMB-003` email retry, `AMB-004` final search rules, `AMB-006` field validation, `AMB-007` reference format, `AMB-008` duplicate-submission product behavior, `AMB-013` refund tracking, `DCON-*`, etc.) are **not** converted into features. Tasks only implement the approved conservative technical stance. `DAMB-001` was resolved by ADR-0011.
 
 ---
 
@@ -81,7 +81,7 @@
 
 ### T-001 — Resolve blocking decisions and record technical stances
 - **Epic / priority / effort:** E-01 / P0 / M (3 points, assumption EST-A-01).
-- **Description and scope:** Resolve or formally defer `PLAN-D-01`…`PLAN-D-12`. Confirm the conservative stances already in the baselines: no date field on `trains`; opaque booking reference; provider non-success → `NO_OP` logging only; no email retry; no in-app refund tracking; no deduplication of separate submissions. Assign owners to unresolved decisions. Confirm the missing `TEST_STRATEGY.md` owner.
+- **Description and scope:** Resolve or formally defer the remaining `PLAN-D-02`…`PLAN-D-12`. Confirm the approved stances: dated service documents per ADR-0011; opaque booking reference; provider non-success → `NO_OP` logging only; no email retry; no in-app refund tracking; no deduplication of separate submissions. Assign owners to unresolved decisions. Confirm the missing `TEST_STRATEGY.md` owner.
 - **Related requirements / UCs / ACs:** BR-001–BR-012 (scoping); AMB-002/003/004/006/007/008/009/011/012/013; DAMB-001/005; DCON-001–005. No AC is newly invented here.
 - **Dependencies:** None.
 - **Expected deliverables:** Decision log/addendum, updated planning assumptions, explicit list of out-of-scope concepts, named decision owners.
@@ -191,11 +191,11 @@
 - **Dependencies:** T-004.
 - **Expected deliverables:** Train repository, validator integration, capacity guard verification.
 - **Definition of Done:** Creation always sets `capacity: 100`; no update path writes `capacity` or `confirmedCount`; validator rejects out-of-range counts and non-BDT currency.
-- **Estimation assumptions:** No service-date field until `PLAN-D-01` is resolved (PLAN-A-04).
+- **Estimation assumptions:** Each train record represents one dated service occurrence, per ADR-0011.
 
 ### T-012 — Staff train management API
 - **Epic / priority / effort:** E-03 / P1 / M (3).
-- **Description and scope:** Implement `POST /api/v1/trains` and `PATCH /api/v1/trains/{trainId}` with strict Zod bodies, capacity/ confirmedCount rejection (`403 CAPACITY_CHANGE_FORBIDDEN`), staff role guard, and booking snapshot preservation.
+- **Description and scope:** Implement `POST /api/v1/trains` and `PATCH /api/v1/trains/{trainId}` with strict Zod bodies including departure/arrival dates and times, capacity/confirmedCount rejection (`403 CAPACITY_CHANGE_FORBIDDEN`), staff role guard, and booking snapshot preservation.
 - **Related requirements / UCs / ACs:** FR-020–FR-022, FR-025; PERM-007/PERM-008; CON-001/CON-003; UC-011; AC-UC-011-01–05, AC-UC-014-04, AC-UC-012-03 (no booking mutation).
 - **Dependencies:** T-003, T-008, T-011.
 - **Expected deliverables:** Two endpoint handlers, service, error mapping, tests.
@@ -209,7 +209,7 @@
 - **Dependencies:** T-003, T-004, T-008, T-011.
 - **Expected deliverables:** Search/detail handlers, repository queries using the compound index, response mapping, tests.
 - **Definition of Done:** Guest can search without session; every result includes all required fields; times render in Bangladesh timezone and fares in BDT; remaining seats are advisory and derived; no state mutation occurs.
-- **Estimation assumptions:** `departureDate` matching follows the conservative stance until `PLAN-D-01` is resolved; sort allowlist is provisional per AMB-004.
+- **Estimation assumptions:** `departureDate` matching follows ADR-0011; sort allowlist is provisional per AMB-004.
 
 ### T-014 — Advisory availability read API
 - **Epic / priority / effort:** E-03 / P0 / S (2).

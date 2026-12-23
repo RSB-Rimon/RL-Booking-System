@@ -40,7 +40,7 @@
 | AC ID | Given | When | Then | Linked requirements |
 |---|---|---|---|---|
 | AC-UC-003-01 | An actor is a Guest with no session. | The actor submits origin, destination, and departure date. | Matching trains are displayed and no login is required. | FR-003, FR-005, PERM-001 |
-| AC-UC-003-02 | At least one train matches the submitted criteria. | Search results are displayed. | Every result includes train name/number, origin, destination, departure time, arrival time, fare, and remaining seats. | FR-006 |
+| AC-UC-003-02 | At least one dated service matches the submitted criteria. | Search results are displayed. | Every result includes train name/number, origin, destination, departure date/time, arrival date/time, fare, and remaining seats. | FR-006 |
 | AC-UC-003-03 | A search result is displayed. | Train times are rendered. | Departure and arrival times are aligned with Bangladesh timezone. | FR-007, NFR-003 |
 | AC-UC-003-04 | A search result is displayed. | Fare is rendered. | The fare is expressed in BDT. | FR-008, NFR-004 |
 
@@ -132,11 +132,13 @@
 
 | AC ID | Given | When | Then | Linked requirements |
 |---|---|---|---|---|
-| AC-UC-011-01 | An authenticated Operator or Admin submits train name/number, origin, destination, departure time, arrival time, and fare. | Train creation is completed. | The train is created with capacity fixed at 100. | FR-020, FR-022, PERM-007, BINV-001 |
-| AC-UC-011-02 | A train exists and an authenticated Operator or Admin changes only schedule fields or fare. | The update is saved. | The permitted changes are stored and capacity remains 100. | FR-021, FR-022, PERM-007, BINV-001 |
+| AC-UC-011-01 | An authenticated Operator or Admin submits train name/number, origin, destination, departure date/time, arrival date/time, and fare. | Dated service creation is completed. | The service is created with capacity fixed at 100. | FR-020, FR-022, PERM-007, BINV-001 |
+| AC-UC-011-02 | A dated service exists and an authenticated Operator or Admin changes route, service dates/times, or fare. | The update is saved. | The permitted changes are stored and capacity remains 100. | FR-021, FR-022, PERM-007, BINV-001 |
 | AC-UC-011-03 | Any actor submits a capacity change for a train. | The change is evaluated. | The change is rejected and capacity remains 100. | FR-022, PERM-008, CON-001 |
 | AC-UC-011-04 | An authenticated Passenger attempts to create or update a train. | The attempt is evaluated. | Access is denied. | FR-025, PERM-007, BINV-017 |
 | AC-UC-011-05 | Train details are displayed after creation or update. | Times and fare are rendered. | Times are aligned with Bangladesh timezone and fare is expressed in BDT. | FR-007, FR-008, NFR-003, NFR-004 |
+| AC-UC-011-06 | An authenticated Operator creates a train with a request that omits `createdBy`. | The train is saved. | The stored `createdBy` equals the session user id; client-supplied ownership is rejected. | FR-020, FR-025, BINV-017 |
+| AC-UC-011-07 | An Operator attempts to manage another Operator's train. | Ownership is checked. | The attempt is denied; an Admin may manage any train. | FR-021, FR-025, BINV-017 |
 
 ---
 
@@ -203,7 +205,7 @@ The following behaviors are explicitly deferred. No Given/When/Then criterion is
 | AMB-011 | Performance, uptime, accessibility, browser/device, retention, audit targets | Deferred NFRs; no product behavior specified. |
 | AMB-012 | Formatting rules for names, train fields, and money | BDT and Bangladesh timezone are fixed; precise formats are not. |
 | AMB-013 | Internal tracking and admin exception view for manual refunds | Refund notice is defined; tracking is outside the application. |
-| DAMB-001 | Whether a train is a reusable template or a dated service | Search accepts a date; occurrence identity and matching semantics are unresolved. |
+| DAMB-001 | Whether a train is a reusable template or a dated service | Resolved by ADR-0011: one `trains` document is one dated service occurrence; departure date matches exactly in search. |
 | DAMB-005 | Identity of a booking before confirmation | Pending booking is a workflow state; no product-visible identifier is defined. |
 | DCON-001–DCON-005 | Route topology, stops, journey segments, coaches, seats | Explicitly outside MVP. |
 | EX-009 | Email delivery failure user experience | Deferred with AMB-003. |

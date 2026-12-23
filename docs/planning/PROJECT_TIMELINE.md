@@ -160,7 +160,6 @@ Each scenario states team-size and availability assumptions. None supplies a cal
 
 **Gates that can dominate:**
 
-- `PLAN-D-01` dated-service semantics;
 - `PLAN-D-02` booking reference approach;
 - `PLAN-D-03` initial Admin bootstrap approval/execution;
 - `PLAN-D-04` SSLCommerz sandbox credentials and exact hash fields;
@@ -199,7 +198,6 @@ Each scenario states team-size and availability assumptions. None supplies a cal
 | ID | Risk / bottleneck | Impact | Trigger to watch | Mitigation |
 |---|---|---|---|---|
 | R-01 | `T-019` transaction complexity underestimated | Directly delays M5; correctness failure possible | Transaction tests failing, write conflicts unresolved | Treat as XL critical task; isolate in one service; require `T-033` evidence before M4 |
-| R-02 | `PLAN-D-01` train vs dated-service ambiguity | Schema/search rework | Product cannot define what a departure date matches | Resolve at M0; keep conservative stance until approved |
 | R-03 | `PLAN-D-02` reference format unresolved | Index and confirmation rework | No decision before T-018/T-019 | Use opaque server-generated reference until resolved; lock before M3 |
 | R-04 | SSLCommerz sandbox/hash gate late | M3 payment evidence blocked | Credentials or field spec unavailable | Build simulator and adapter behind interface; escalate gate aging |
 | R-05 | Missing `TEST_STRATEGY.md` | 65 ACs lack approved coverage policy | T-028 owner not assigned | Assign owner at M0; write before suite execution |
